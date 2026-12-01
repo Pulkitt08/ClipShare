@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ClipShare</title>
+</head>
+<body>
+    <h1>ClipShare</h1>
+
+    <form action="{{ url_for('upload') }}" method="post"
+          enctype="multipart/form-data">
+        <label for="video">Choose an MP4 video</label>
+        <input id="video" name="video" type="file" accept=".mp4,video/mp4" required>
+        <button type="submit">Upload video</button>
+    </form>
+
+    <h2>Latest videos</h2>
+
+    {% for video in videos %}
+        <article>
+            <h3>{{ video.title }}</h3>
+            <video controls preload="metadata" width="360">
+                <source src="{{ url_for('play_video', filename=video.name) }}"
+                        type="video/mp4">
+            </video>
+        </article>
+    {% else %}
+        <p>No videos yet. Upload the first one.</p>
+    {% endfor %}
+</body>
+</html>
