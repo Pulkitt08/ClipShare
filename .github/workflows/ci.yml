@@ -44,8 +44,7 @@ jobs:
           subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Package ClipShare
-        run: zip -r clipshare.zip app.py requirements.txt templates
-
+        run: zip -r clipshare.zip app.py requirements.txt templates static
       - name: Deploy to Azure
         run: >
           az webapp deploy
@@ -61,3 +60,4 @@ jobs:
             https://clipshare-web-769482-g2bacwh8eaemb7cf.italynorth-01.azurewebsites.net/ \
             --output homepage.html
           grep -Fq '<h1>ClipShare</h1>' homepage.html
+          

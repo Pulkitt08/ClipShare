@@ -4,29 +4,89 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ClipShare</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    {% if session.get("csrf") %}
+        <script src="{{ url_for('static', filename='upload.js') }}" defer></script>
+        <script src="{{ url_for('static', filename='posts.js') }}" defer></script>
+    {% endif %}
 </head>
 <body>
-    <h1>ClipShare</h1>
+    <header class="site-header">
+        <h1>ClipShare</h1>
+    </header>
 
-    <form action="{{ url_for('upload') }}" method="post"
-          enctype="multipart/form-data">
-        <label for="video">Choose an MP4 video</label>
-        <input id="video" name="video" type="file" accept=".mp4,video/mp4" required>
-        <button type="submit">Upload video</button>
-    </form>
+    <main>
+        <section class="upload-panel" aria-labelledby="upload-heading">
+            <h2 id="upload-heading">Create a post</h2>
+            {% if session.get("csrf") %}
+            <form id="upload-form" action="{{ url_for('upload') }}" method="post"
+                  enctype="multipart/form-data">
+                <input type="hidden" name="csrf" value="{{ session['csrf'] }}">
+                <label class="post-field">Title
+                    <input name="title" maxlength="100">
+                </label>
+                <label class="post-field">Caption
+                    <textarea name="caption" rows="3" maxlength="500"></textarea>
+                </label>
+                <label for="video">Choose an MP4 video (optional)</label>
+                <div class="upload-controls">
+                    <input id="video" name="video" type="file"
+                           accept=".mp4,video/mp4">
+                    <button type="submit">Publish post</button>
+                </div>
+            </form>
+            <progress id="upload-progress" max="100" value="0"
+                      aria-label="Post upload progress" hidden></progress>
+            <p id="upload-status" role="status"></p>
+            {% else %}
+                <p>Posting is currently unavailable.</p>
+            {% endif %}
+        </section>
 
-    <h2>Latest videos</h2>
-
-    {% for video in videos %}
-        <article>
-            <h3>{{ video.title }}</h3>
-            <video controls preload="metadata" width="360">
-                <source src="{{ url_for('play_video', filename=video.name) }}"
-                        type="video/mp4">
-            </video>
-        </article>
-    {% else %}
-        <p>No videos yet. Upload the first one.</p>
-    {% endfor %}
+        <section aria-labelledby="feed-heading">
+            <h2 id="feed-heading">Latest posts</h2>
+            <div class="video-grid">
+                {% for post in posts %}
+                    <article class="video-card">
+                        <h3>{{ post.title }}</h3>
+                        <time datetime="{{ post.created_at }}">{{ post.created_at[:10] }}</time>
+                        {% if post.caption %}<p class="caption">{{ post.caption }}</p>{% endif %}
+                        {% if post.video %}
+                            <video controls preload="metadata">
+                                <source src="{{ url_for('play_video', filename=post.video) }}"
+                                        type="video/mp4">
+                            </video>
+                        {% endif %}
+                        {% if post.id and session.get("csrf") %}
+                            <div class="post-actions">
+                                {% for key, (emoji, label) in reactions.items() %}
+                                    <form class="reaction-form" method="post"
+                                          action="{{ url_for('react', post_id=post.id) }}">
+                                        <input type="hidden" name="csrf" value="{{ session['csrf'] }}">
+                                        <input type="hidden" name="reaction" value="{{ key }}">
+                                        <input type="hidden" name="remove" value="{{ '1' if post.my_reaction == key else '0' }}">
+                                        <button type="submit" aria-label="{{ label }}"
+                                                aria-pressed="{{ 'true' if post.my_reaction == key else 'false' }}">
+                                            {{ emoji }} <span>{{ post.counts[key] }}</span>
+                                        </button>
+                                    </form>
+                                {% endfor %}
+                                {% if post.can_delete %}
+                                    <form class="delete-form" method="post"
+                                          action="{{ url_for('delete_post', post_id=post.id) }}">
+                                        <input type="hidden" name="csrf" value="{{ session['csrf'] }}">
+                                        <button type="submit">Delete</button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                            <p class="reaction-status" role="status"></p>
+                        {% endif %}
+                    </article>
+                {% else %}
+                    <p>No posts yet. Create the first one.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
 </body>
 </html>

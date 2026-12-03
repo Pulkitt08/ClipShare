@@ -1,0 +1,109 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: #f1f5f9;
+    color: #172033;
+    font: 1rem/1.5 system-ui, sans-serif;
+}
+
+.site-header {
+    background: #12233e;
+    color: white;
+    padding: 1rem max(1rem, calc((100% - 68rem) / 2));
+}
+
+h1, h3 { margin: 0; }
+
+main {
+    width: min(68rem, calc(100% - 2rem));
+    margin: 2rem auto;
+}
+
+.upload-panel, .video-card {
+    background: white;
+    border: 1px solid #d7e0eb;
+    border-radius: 0.8rem;
+    padding: 1rem;
+}
+
+.upload-panel { margin-bottom: 2rem; }
+.upload-panel h2 { margin-top: 0; }
+
+.upload-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem;
+    margin-top: 0.6rem;
+}
+
+input[type="file"] { max-width: 100%; }
+
+.post-field {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: 0.85rem;
+}
+
+.post-field input, .post-field textarea {
+    width: 100%;
+    border: 1px solid #8598b1;
+    border-radius: 0.5rem;
+    padding: 0.55rem 0.7rem;
+    font: inherit;
+}
+
+.post-field textarea { resize: vertical; }
+.caption { white-space: pre-wrap; overflow-wrap: anywhere; }
+.video-card time { color: #4b5970; font-size: 0.85rem; }
+
+button {
+    border: 0;
+    border-radius: 0.5rem;
+    padding: 0.65rem 1rem;
+    background: #1856a8;
+    color: white;
+    font: inherit;
+    cursor: pointer;
+}
+
+button:disabled { opacity: 0.65; cursor: wait; }
+
+.post-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.post-actions button {
+    background: #e8eff9;
+    color: #172033;
+    padding: 0.35rem 0.65rem;
+}
+
+.post-actions button[aria-pressed="true"] {
+    background: #1856a8;
+    color: white;
+}
+
+.post-actions .delete-form button { color: #a32231; }
+.reaction-status { margin: 0; color: #a32231; }
+
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+    gap: 1rem;
+}
+
+.video-card h3 { overflow-wrap: anywhere; }
+
+video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-top: 0.75rem;
+    border-radius: 0.5rem;
+    background: #0b1423;
+}
