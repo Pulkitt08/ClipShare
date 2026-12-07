@@ -52,7 +52,7 @@
                         <time datetime="{{ post.created_at }}">{{ post.created_at[:10] }}</time>
                         {% if post.caption %}<p class="caption">{{ post.caption }}</p>{% endif %}
                         {% if post.video %}
-                            <video controls preload="metadata">
+                            <video controls preload="none">
                                 <source src="{{ url_for('play_video', filename=post.video) }}"
                                         type="video/mp4">
                             </video>
